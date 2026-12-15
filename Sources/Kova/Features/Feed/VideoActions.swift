@@ -34,12 +34,12 @@ struct VideoActions: View {
                 }
                 .accessibilityLabel("Follow @" + video.handle)
             }
-            actionButton(video.liked ? "heart.fill" : "heart", count: video.likesCount, action: like)
-            actionButton("bubble.right", count: video.commentsCount, action: comment)
-            actionButton(video.bookmarked ? "bookmark.fill" : "bookmark", count: nil, action: bookmark)
+            actionButton(video.liked ? "heart.fill" : "heart", label: video.liked ? "Unlike video" : "Like video", count: video.likesCount, action: like)
+            actionButton("bubble.right", label: "Open comments", count: video.commentsCount, action: comment)
+            actionButton(video.bookmarked ? "bookmark.fill" : "bookmark", label: video.bookmarked ? "Remove bookmark" : "Bookmark video", count: nil, action: bookmark)
             Button(action: repost) {
                 VStack(spacing: 5) {
-                    Image(systemName: video.reposted ? "arrow.2.squarepath" : "arrow.2.squarepath")
+                    Image(systemName: "arrow.2.squarepath")
                         .font(.system(size: 27))
                         .foregroundStyle(video.reposted ? KovaTheme.accent : .white)
                     Text(video.repostsCount.formatted(.number.notation(.compactName)))
@@ -48,6 +48,7 @@ struct VideoActions: View {
                 }
             }
             .accessibilityLabel(video.reposted ? "Undo repost" : "Repost this video")
+            .accessibilityValue(video.repostsCount.formatted())
             if !video.isDemo && AppConfig.isConfigured {
                 ShareLink(item: shareURL) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 27)).foregroundStyle(.white)
@@ -75,7 +76,7 @@ struct VideoActions: View {
         .buttonStyle(.plain)
         .frame(width: 86)
     }
-    private func actionButton(_ symbol: String, count: Int?, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ symbol: String, label: String, count: Int?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: symbol).font(.system(size: 29))
@@ -86,6 +87,7 @@ struct VideoActions: View {
             }
             .foregroundStyle(.white)
         }
-        .accessibilityLabel(symbol)
+        .accessibilityLabel(label)
+        .accessibilityValue(count?.formatted() ?? "")
     }
 }
