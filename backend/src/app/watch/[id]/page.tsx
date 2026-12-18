@@ -14,7 +14,11 @@ export default async function WatchPage({ params }: Props) {
  const video = rows[0];
  const author = '@'+String(video.handle);
  const caption = String(video.caption ?? '').trim();
- const url = await signedRead(String(video.video_key));
+ let url: string | null = null;
+ if (typeof video.video_key === 'string' && video.video_key.trim()) {
+  try { url = await signedRead(video.video_key); }
+  catch { /* Keep this approved public watch page shareable during media outages. */ }
+ }
  return <main style={{minHeight:'100vh',background:'#070707',color:'#fff',fontFamily:'system-ui,sans-serif',display:'grid',placeItems:'center',padding:24}}>
   <article style={{width:'100%',maxWidth:460}}>
     <h1 style={{fontWeight:900,letterSpacing:'-.06em'}}>KOVA <span style={{fontSize:15,color:'#888',fontWeight:400}}>WATCH</span></h1>
